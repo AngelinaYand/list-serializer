@@ -1,0 +1,15 @@
+# Сборка
+build/
+*.o
+*.obj
+*.exe
+list_serializer
+
+# Вывод программы
+outlet.out
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
