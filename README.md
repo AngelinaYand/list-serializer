@@ -135,7 +135,7 @@ Windows (PowerShell):
 Пример запуска из корня проекта после сборки CMake (чтобы `inlet.in` из корня точно находился):
 
 ```powershell
-cd d:\Cursor\list_serializer
+cd d:\list_serializer
 .\build\list_serializer.exe
 ```
 
