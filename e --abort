@@ -1,0 +1,212 @@
+[33mcommit d646546182c4aa01d8fb21fe66ec4b1aec71622a[m
+Author: Angelina <lina.yandina@mail.ru>
+Date:   Thu Mar 19 11:21:48 2026 +0300
+
+    Initial commit: list serializer with rand pointers
+    
+    Made-with: Cursor
+
+[1mdiff --git a/.gitignore b/.gitignore[m
+[1mnew file mode 100644[m
+[1mindex 0000000..b8faf04[m
+[1m--- /dev/null[m
+[1m+++ b/.gitignore[m
+[36m@@ -0,0 +1,15 @@[m
+[32m+[m[32m# Сборка[m
+[32m+[m[32mbuild/[m
+[32m+[m[32m*.o[m
+[32m+[m[32m*.obj[m
+[32m+[m[32m*.exe[m
+[32m+[m[32mlist_serializer[m
+[32m+[m
+[32m+[m[32m# Вывод программы[m
+[32m+[m[32moutlet.out[m
+[32m+[m
+[32m+[m[32m# IDE[m
+[32m+[m[32m.vscode/[m
+[32m+[m[32m.idea/[m
+[32m+[m[32m*.swp[m
+[32m+[m[32m*.swo[m
+[1mdiff --git a/CMakeLists.txt b/CMakeLists.txt[m
+[1mnew file mode 100644[m
+[1mindex 0000000..58aa7fe[m
+[1m--- /dev/null[m
+[1m+++ b/CMakeLists.txt[m
+[36m@@ -0,0 +1,15 @@[m
+[32m+[m[32mcmake_minimum_required(VERSION 3.10)[m
+[32m+[m[32mproject(ListSerializer VERSION 1.0 LANGUAGES CXX)[m
+[32m+[m
+[32m+[m[32mset(CMAKE_CXX_STANDARD 17)[m
+[32m+[m
+[32m+[m[32madd_executable(list_serializer[m
+[32m+[m[32m    src/main.cpp[m
+[32m+[m[32m    src/parser.cpp[m
+[32m+[m[32m    src/list_builder.cpp[m
+[32m+[m[32m    src/serializer.cpp[m
+[32m+[m[32m)[m
+[32m+[m
+[32m+[m[32mtarget_include_directories(list_serializer PRIVATE[m
+[32m+[m[32m    ${CMAKE_SOURCE_DIR}/include[m
+[32m+[m[32m)[m
+[1mdiff --git a/Makefile b/Makefile[m
+[1mnew file mode 100644[m
+[1mindex 0000000..e0509bf[m
+[1m--- /dev/null[m
+[1m+++ b/Makefile[m
+[36m@@ -0,0 +1,28 @@[m
+[32m+[m[32mCXX := g++[m
+[32m+[m[32mCXXFLAGS := -std=c++17 -Wall -Wextra -O2[m
+[32m+[m[32mINCLUDES := -Iinclude[m
+[32m+[m[32mSRC_DIR := src[m
+[32m+[m[32mBUILD_DIR := build[m
+[32m+[m[32mTARGET := list_serializer[m
+[32m+[m
+[32m+[m[32mSOURCES := $(wildcard $(SRC_DIR)/*.cpp)[m
+[32m+[m[32mOBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/%.o,$(SOURCES))[m
+[32m+[m
+[32m+[m[32m.PHONY: all clean run[m
+[32m+[m
+[32m+[m[32mall: $(TARGET)[m
+[32m+[m
+[32m+[m[32m$(TARGET): $(OBJECTS)[m
+[32m+[m	[32m$(CXX) $(CXXFLAGS) -o $@ $^[m
+[32m+[m
+[32m+[m[32m$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | $(BUILD_DIR)[m
+[32m+[m	[32m$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@[m
+[32m+[m
+[32m+[m[32m$(BUILD_DIR):[m
+[32m+[m	[32mmkdir -p $(BUILD_DIR)[m
+[32m+[m
+[32m+[m[32mclean:[m
+[32m+[m	[32mrm -rf $(BUILD_DIR) $(TARGET) outlet.out[m
+[32m+[m
+[32m+[m[32mrun: $(TARGET)[m
+[32m+[m	[32m./$(TARGET)[m
+[1mdiff --git a/README.md b/README.md[m
+[1mnew file mode 100644[m
+[1mindex 0000000..7e53172[m
+[1m--- /dev/null[m
+[1m+++ b/README.md[m
+[36m@@ -0,0 +1,70 @@[m
+[32m+[m[32m# Сериализация двусвязного списка с rand-указателями[m
+[32m+[m
+[32m+[m[32mПрограмма на C++17 для чтения, построения и сериализации двусвязного списка `ListNode` с дополнительным указателем `rand`.[m
+[32m+[m
+[32m+[m[32m## Структура проекта[m
+[32m+[m
+[32m+[m[32m```[m
+[32m+[m[32m/[m
+[32m+[m[32m├── src/[m
+[32m+[m[32m│   ├── main.cpp       — точка входа[m
+[32m+[m[32m│   ├── parser.cpp     — парсинг inlet.in[m
+[32m+[m[32m│   ├── list_builder.cpp — построение списка[m
+[32m+[m[32m│   └── serializer.cpp — сериализация/десериализация[m
+[32m+[m[32m├── include/[m
+[32m+[m[32m│   ├── list_node.h[m
+[32m+[m[32m│   ├── parser.h[m
+[32m+[m[32m│   ├── list_builder.h[m
+[32m+[m[32m│   └── serializer.h[m
+[32m+[m[32m├── CMakeLists.txt[m
+[32m+[m[32m├── Makefile[m
+[32m+[m[32m├── inlet.in           — пример входного файла[m
+[32m+[m[32m└── README.md[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m## Формат входного файла (inlet.in)[m
+[32m+[m
+[32m+[m[32mКаждая строка — узел в формате `<data>;<rand_index>`:[m
+[32m+[m
+[32m+[m[32m- `<data>` — строка (до 1000 символов, поддержка UTF-8, пробелы, спецсимволы)[m
+[32m+[m[32m- `<rand_index>` — индекс узла для `rand` (0-based) или `-1` для `nullptr`[m
+[32m+[m
+[32m+[m[32mРазделитель — последний символ `;` в строке (в `data` может быть `;`).[m
+[32m+[m
+[32m+[m[32m## Формат бинарного файла (outlet.out)[m
+[32m+[m
+[32m+[m[32m- `N` (uint32_t) — количество узлов[m
+[32m+[m[32m- Для каждого узла:[m
+[32m+[m[32m  - `len` (uint32_t) — длина строки data[m
+[32m+[m[32m  - `data` (len байт) — содержимое[m
+[32m+[m[32m  - `rand_index` (int32_t) — индекс узла для rand или -1[m
+[32m+[m
+[32m+[m[32m## Сборка[m
+[32m+[m
+[32m+[m[32m### CMake[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32mmkdir build && cd build[m
+[32m+[m[32mcmake ..[m
+[32m+[m[32mcmake --build .[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m### Makefile[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32mmake[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m## Запуск[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32m./list_serializer   # или list_serializer.exe на Windows[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mПрограмма читает `inlet.in`, строит список, записывает бинарный файл `outlet.out`.[m
+[32m+[m
+[32m+[m[32m## Обработка ошибок[m
+[32m+[m
+[32m+[m[32m- Отсутствие `inlet.in` — сообщение в stderr, код возврата 1[m
+[32m+[m[32m- Некорректный формат строки — описание ошибки, код 1[m
+[32m+[m[32m- Недопустимый `rand_index` (вне [0, N-1] или не -1) — код 1[m
+[1mdiff --git a/include/list_builder.h b/include/list_builder.h[m
+[1mnew file mode 100644[m
+[1mindex 0000000..ee79f5e[m
+[1m--- /dev/null[m
+[1m+++ b/include/list_builder.h[m
+[36m@@ -0,0 +1,15 @@[m
+[32m+[m[32m#ifndef LIST_BUILDER_H[m
+[32m+[m[32m#define LIST_BUILDER_H[m
+[32m+[m
+[32m+[m[32m#include "list_node.h"[m
+[32m+[m[32m#include "parser.h"[m
+[32m+[m
+[32m+[m[32m/// Создаёт двусвязный список из результата парсинга.[m
+[32m+[m[32m/// Возвращает указатель на голову списка, или nullptr для пустого списка.[m
+[32m+[m[32m/// Вызывающая сторона должна освободить память через freeList().[m
+[32m+[m[32mListNode* buildList(const std::vector<ParsedNode>& parsed);[m
+[32m+[m
+[32m+[m[32m/// Освобождает память списка.[m
+[32m+[m[32mvoid freeList(ListNode* head);[m
+[32m+[m
+[32m+[m[32m#endif // LIST_BUILDER_H[m
+[1mdiff --git a/include/list_node.h b/include/list_node.h[m
+[1mnew file mode 100644[m
+[1mindex 0000000..2924679[m
+[1m--- /dev/null[m
+[1m+++ b/include/list_node.h[m
+[36m@@ -0,0 +1,13 @@[m
+[32m+[m[32m#ifndef LIST_NODE_H[m
+[32m+[m[32m#define LIST_NODE_H[m
+[32m+[m
+[32m+[m[32m#include <string>[m
+[32m+[m
+[32m+[m[32mstruct ListNode {[m
+[32m+[m[32m    ListNode* prev = nullptr;[m
+[32m+[m[32m    ListNode* next = nullptr;[m
+[32m+[m[32m    ListNode* rand = nullptr;[m
+[32m+[m[32m    std::string data;[m
+[32m+[m[32m};[m
+[32m+[m
+[32m+[m[32m#endif // LIST_NODE_H[m
+[1mdiff --git a/include/parser.h b/include/parser.h[m
+[1mnew file mode 100644[m
+[1mindex 0000000..2ed6f2e[m
+[1m--- /dev/null[m
+[1m+++ b/include/parser.h[m
+[36m@@ -0,0 +1,16 @@[m
+[32m+[m[32m#ifndef PARSER_H[m
+[32m+[m[32m#define PARSER_H[m
+[32m+[m
+[32m+[m[32m#include <string>[m
+[32m+[m[32m#include <vector>[m
+[32m+[m

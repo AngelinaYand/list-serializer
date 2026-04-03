@@ -1,6 +1,7 @@
 #include "list_builder.h"
 #include <stdexcept>
 #include <vector>
+#include <memory>
 
 ListNode* buildList(const std::vector<ParsedNode>& parsed) {
     if (parsed.empty()) {
@@ -8,11 +9,14 @@ ListNode* buildList(const std::vector<ParsedNode>& parsed) {
     }
 
     const size_t n = parsed.size();
+    std::vector<std::unique_ptr<ListNode>> ownedNodes;
+    ownedNodes.reserve(n);
     std::vector<ListNode*> nodes(n);
 
-    // Создаём узлы и связываем prev/next
+    // Создаём узлы; unique_ptr страхует от утечек при исключениях.
     for (size_t i = 0; i < n; ++i) {
-        nodes[i] = new ListNode{};
+        ownedNodes.push_back(std::make_unique<ListNode>());
+        nodes[i] = ownedNodes.back().get();
         nodes[i]->data = parsed[i].first;
     }
 
@@ -32,13 +36,17 @@ ListNode* buildList(const std::vector<ParsedNode>& parsed) {
             nodes[i]->rand = nullptr;
         } else {
             if (randIdx < 0 || static_cast<size_t>(randIdx) >= n) {
-                freeList(nodes[0]);
                 throw std::runtime_error("Invalid rand_index " + std::to_string(randIdx) +
                     " at node " + std::to_string(i) +
                     " (valid range: 0.." + std::to_string(n - 1) + " or -1)");
             }
             nodes[i]->rand = nodes[static_cast<size_t>(randIdx)];
         }
+    }
+
+    // API структуры фиксирован: наружу возвращаем raw pointer на голову.
+    for (auto& ptr : ownedNodes) {
+        (void)ptr.release();
     }
 
     return nodes[0];

@@ -6,6 +6,7 @@
 #include <iostream>
 #include <string>
 #include <stdexcept>
+#include <random>
 
 namespace {
 
@@ -81,6 +82,73 @@ void test_roundtrip_serialize_deserialize() {
     freeList(restored);
 }
 
+void test_roundtrip_empty_list() {
+    const std::string binPath = "tests_tmp_empty.bin";
+    serializeList(nullptr, binPath);
+    ListNode* restored = deserializeList(binPath);
+    TEST_ASSERT(restored == nullptr);
+}
+
+void test_roundtrip_single_node() {
+    std::vector<ParsedNode> parsed = {
+        {"single node", -1}
+    };
+
+    ListNode* head = buildList(parsed);
+    TEST_ASSERT(head != nullptr);
+    TEST_ASSERT(head->prev == nullptr);
+    TEST_ASSERT(head->next == nullptr);
+    TEST_ASSERT(head->rand == nullptr);
+
+    const std::string binPath = "tests_tmp_single.bin";
+    serializeList(head, binPath);
+    ListNode* restored = deserializeList(binPath);
+    TEST_ASSERT(restored != nullptr);
+    testutil::assertListsEqualByContentAndRand(head, restored);
+
+    freeList(head);
+    freeList(restored);
+}
+
+void test_roundtrip_random_rand_links() {
+    constexpr size_t kCount = 128;
+    std::vector<ParsedNode> parsed;
+    parsed.reserve(kCount);
+
+    std::mt19937 rng(42);
+    std::uniform_int_distribution<int> randIndexDist(-1, static_cast<int>(kCount - 1));
+    for (size_t i = 0; i < kCount; ++i) {
+        parsed.emplace_back("node_" + std::to_string(i), randIndexDist(rng));
+    }
+
+    ListNode* head = buildList(parsed);
+    const std::string binPath = "tests_tmp_random.bin";
+    serializeList(head, binPath);
+    ListNode* restored = deserializeList(binPath);
+    testutil::assertListsEqualByContentAndRand(head, restored);
+
+    freeList(head);
+    freeList(restored);
+}
+
+void test_roundtrip_large_data_payload() {
+    const std::string large(1000, 'x');
+    std::vector<ParsedNode> parsed = {
+        {large, -1},
+        {"middle", 0},
+        {large + "_tail", 1}
+    };
+
+    ListNode* head = buildList(parsed);
+    const std::string binPath = "tests_tmp_large.bin";
+    serializeList(head, binPath);
+    ListNode* restored = deserializeList(binPath);
+    testutil::assertListsEqualByContentAndRand(head, restored);
+
+    freeList(head);
+    freeList(restored);
+}
+
 void test_buildList_invalid_rand_index_throws() {
     std::vector<ParsedNode> parsed = {
         {"a", 0},
@@ -104,6 +172,10 @@ int main() {
         test_parser_last_semicolon_split();
         test_parser_invalid_no_semicolon();
         test_parser_invalid_rand_index();
+        test_roundtrip_empty_list();
+        test_roundtrip_single_node();
+        test_roundtrip_random_rand_links();
+        test_roundtrip_large_data_payload();
         test_buildList_invalid_rand_index_throws();
         test_roundtrip_serialize_deserialize();
 
